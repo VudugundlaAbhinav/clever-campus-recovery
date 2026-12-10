@@ -1,3 +1,12 @@
+# DetectAI architecture
+
+- Hidden visual details and Recovery PINs live only in service-role tables (`found_item_secrets`, `verification_sessions`) and are never returned to the browser or written to `agent_logs`. Why: they are the proof of ownership.
+- All writes go through server functions in `src/lib/detect.functions.ts`; agent logic and AI calls stay in `src/lib/detect/*.server.ts`. Why: anon has SELECT only, there is no sign-in.
+- Found item photos are stored privately and never displayed after upload. Why: the photo would reveal the hidden details.
+- Pure rules (zone proximity, time difference, pass rule, PIN) live in `src/lib/detect/shared.ts` and are tested in `src/test/detect-rules.test.ts`.
+- AI calls use the Lovable AI Gateway SDK with the current Gemini Flash model through `askJson` in `src/lib/detect/ai.server.ts`. Why: the user asked for Gemini Flash; retired versions are replaced by the current one.
+- The dashboard is one polled query (`dashboardQuery`); invalidate `["dashboard"]` after every write.
+
 <!-- LOVABLE:BEGIN -->
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
